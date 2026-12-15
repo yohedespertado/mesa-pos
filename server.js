@@ -7,13 +7,6 @@ const root = __dirname;
 const port = Number(process.env.PORT || 3000);
 
 const server = http.createServer(async (req, res) => {
-  if (!process.env.POS_USER || !process.env.POS_PASSWORD) {
-    return json(res, 503, { message: 'Falta configurar POS_USER y POS_PASSWORD en el servidor.' });
-  }
-  if (!isAuthorized(req)) {
-    res.writeHead(401, { 'WWW-Authenticate': 'Basic realm="Mesa POS", charset="UTF-8"' });
-    return res.end('Acceso restringido.');
-  }
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   if (req.method === 'POST' && url.pathname === '/api/print') {
     try {
@@ -73,13 +66,4 @@ function json(res, status, data) {
   res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
   res.end(JSON.stringify(data));
 }
-function isAuthorized(req) {
-  const header = req.headers.authorization || '';
-  if (!header.startsWith('Basic ')) return false;
-  let decoded;
-  try { decoded = Buffer.from(header.slice(6), 'base64').toString('utf8'); } catch { return false; }
-  const splitAt = decoded.indexOf(':');
-  return splitAt > -1 && decoded.slice(0, splitAt) === process.env.POS_USER && decoded.slice(splitAt + 1) === process.env.POS_PASSWORD;
-}
-
 server.listen(port, () => console.log(`Mesa POS disponible en http://localhost:${port}`));

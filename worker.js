@@ -5,22 +5,6 @@ function json(data, status = 200) {
   });
 }
 
-function unauthorized() {
-  return new Response('Acceso restringido.', {
-    status: 401,
-    headers: { 'WWW-Authenticate': 'Basic realm="Mesa POS", charset="UTF-8"' }
-  });
-}
-
-function isAuthorized(request, env) {
-  const header = request.headers.get('Authorization') || '';
-  if (!header.startsWith('Basic ')) return false;
-  let decoded;
-  try { decoded = atob(header.slice(6)); } catch { return false; }
-  const splitAt = decoded.indexOf(':');
-  return splitAt > -1 && decoded.slice(0, splitAt) === env.POS_USER && decoded.slice(splitAt + 1) === env.POS_PASSWORD;
-}
-
 async function printOrder(request, env) {
   if (!env.MP_ACCESS_TOKEN) return json({ message: 'Falta configurar el token de Mercado Pago.' }, 503);
   let input;
@@ -181,9 +165,6 @@ async function emailSale(request, env) {
 
 export default {
   async fetch(request, env) {
-    if (!env.POS_USER || !env.POS_PASSWORD) return json({ message: 'Falta configurar usuario y contraseña de la app.' }, 503);
-    if (!isAuthorized(request, env)) return unauthorized();
-
     const url = new URL(request.url);
     if (url.pathname === '/api/print' && request.method === 'POST') return printOrder(request, env);
     if (url.pathname === '/api/point/orders' && request.method === 'POST') return createPointOrder(request, env);

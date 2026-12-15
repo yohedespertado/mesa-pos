@@ -4,7 +4,7 @@ Incluye 4 mesas fijas y 3 pedidos independientes para llevar (Pedido 1, Pedido 2
 
 INICIO
 1. Instala Node.js 18 o superior en la computadora que ejecutará el punto de venta.
-2. En esta carpeta, configura MP_ACCESS_TOKEN, POS_USER y POS_PASSWORD como variables de entorno del servidor. Usa el token privado de una aplicación de Mercado Pago y crea un usuario y contraseña para la app; nunca los coloques en index.html ni los compartas públicamente.
+2. En esta carpeta, configura MP_ACCESS_TOKEN como variable de entorno del servidor. Usa el token privado de una aplicación de Mercado Pago; nunca lo coloques en index.html ni lo compartas públicamente.
 3. Ejecuta `npm start` y abre http://localhost:3000 en el navegador.
 4. En Terminal, captura el ID de la terminal Point. Debe ser el identificador devuelto por la API de Mercado Pago.
 5. Abre una mesa, agrega artículos y elige Imprimir comanda. Para cerrar la cuenta, elige Cobrar pedido y selecciona efectivo o tarjeta.
@@ -12,7 +12,7 @@ INICIO
 PUBLICAR EN CLOUDFLARE WORKERS + GITHUB
 Tu repositorio ya está conectado a un Worker llamado mesa-pos. Sube wrangler.jsonc y worker.js al nivel principal del repositorio, junto con .assetsignore. El comando de despliegue existente `npx wrangler deploy` usará esa configuración.
 
-En Cloudflare, abre Workers & Pages > mesa-pos > Settings > Variables and Secrets. Añade MP_ACCESS_TOKEN, POS_USER y POS_PASSWORD como secretos. No los agregues a GitHub. Guarda los cambios y despliega una versión nueva.
+En Cloudflare, abre Workers & Pages > mesa-pos > Settings > Variables and Secrets. Añade MP_ACCESS_TOKEN como secreto. No lo agregues a GitHub. Guarda los cambios y despliega una versión nueva. La app y sus funciones quedan sin usuario ni contraseña.
 
 
 ENVÍO AUTOMÁTICO DE VENTAS POR CORREO (SIN COMPRAR DOMINIO)
@@ -24,13 +24,13 @@ Las ventas se guardan en la tablet y también pueden enviarse a yohedespertado@g
 5. Pulsa Implementar > Nueva implementación > Aplicación web. Ejecutar como: Yo. Quién tiene acceso: Cualquier persona. Implementa y copia la URL terminada en `/exec`.
 6. En Cloudflare > Workers & Pages > mesa-pos > Settings > Variables and Secrets, agrega como secretos `GOOGLE_SCRIPT_URL` (la URL `/exec`) y `GOOGLE_SCRIPT_SECRET` (el mismo valor que guardaste como `POS_EMAIL_SECRET`). Guarda y despliega una nueva versión.
 La URL de Apps Script puede ser pública, pero la función solo envía correos si recibe la clave secreta correcta. No publiques esa clave en GitHub. Si falla el correo, la venta queda guardada localmente y la app muestra un aviso. No envía ventas antiguas, solo cada venta nueva que registres después de configurarlo.
-Al abrir el enlace HTTPS de tu Worker, Chrome de Android pedirá el usuario y contraseña de la app. Luego puedes elegir ⋮ > “Instalar aplicación” o “Agregar a pantalla principal”.
+Al abrir el enlace HTTPS de tu Worker, no se pide usuario ni contraseña. En Chrome de Android, elige ⋮ > “Instalar aplicación” o “Agregar a pantalla principal”.
 
 COBROS CON TARJETA EN POINT
 La opción Tarjeta crea una order real en Mercado Pago y la envía al Point configurado; la app consulta el estado y solo registra la venta cuando la API confirma `processed`. La terminal debe estar en modo integrado `PDV` (o `SELF_SERVICE`), el ID guardado debe ser el ID real devuelto por Mercado Pago y `MP_ACCESS_TOKEN` debe ser el token de producción guardado como secreto en Cloudflare. Si el estado tarda, la app conserva la misma operación para consultar de nuevo y evita crear otro cobro accidentalmente.
 Para escoger la terminal sin copiar el ID a mano, abre ⚙ Terminal y pulsa “Buscar mis terminales”. La app obtiene la lista desde Mercado Pago usando el token privado del Worker y muestra el `id` exacto de producción. Selecciona tu Point Smart 2 y guarda.
 
-El plan gratuito de Workers incluye una cuota diaria de solicitudes. Al superar el límite, las solicitudes fallan; no generan un cobro automático. El Access Token de Mercado Pago permanece en el Worker y nunca se envía al navegador. Si Mercado Pago rechaza la impresión, la app muestra el estado HTTP y el detalle que devuelva su API. La impresión personalizada en Point Smart 2 puede requerir habilitación de Soporte.
+El plan gratuito de Workers incluye una cuota diaria de solicitudes. Al superar el límite, las solicitudes fallan; no generan un cobro automático. El Access Token de Mercado Pago permanece en el Worker y nunca se envía al navegador. Como la app no tiene contraseña, cualquiera con el enlace puede usarla y activar cobros o impresiones. Si Mercado Pago rechaza la impresión, la app muestra el estado HTTP y el detalle que devuelva su API. La impresión personalizada en Point Smart 2 puede requerir habilitación de Soporte.
 
 USO EN TABLET ANDROID
 La app puede instalarse desde Chrome como acceso de pantalla completa. Para usarla en la tablet, debe publicarse con HTTPS en un servidor accesible desde la tablet; localhost solo funciona en el equipo donde se ejecuta el servidor. En Chrome Android, abre la dirección segura de la app, toca el menú ⋮ y elige “Instalar aplicación” o “Agregar a pantalla principal”. La interfaz guarda comandas y ventas en el almacenamiento local del navegador de esa tablet.
@@ -38,4 +38,4 @@ La app puede instalarse desde Chrome como acceso de pantalla completa. Para usar
 REQUISITO DEL POINT
 Mercado Pago indica que las impresiones personalizadas del Point Smart 1/2 requieren solicitar a Soporte la actualización/habilitación del dispositivo. El ticket estándar de pago se imprime desde el flujo de pago de Mercado Pago. Esta app solo envía comandas personalizadas; no procesa pagos con tarjeta.
 
-La integración llama desde el servidor a POST https://api.mercadopago.com/terminals/v1/actions, con subtipo custom. El pago con tarjeta se cobra en el Point y luego se registra en la app; la conexión automática de pagos aún no está activada. Mantén el servidor y el token en un entorno privado y protegido antes de publicar el sistema en internet.
+La integración llama desde el servidor a POST https://api.mercadopago.com/terminals/v1/actions, con subtipo custom. El pago con tarjeta se cobra en el Point y luego se registra en la app; la conexión automática de pagos aún no está activada. Mantén el token privado como secreto de Cloudflare.
