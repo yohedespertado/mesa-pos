@@ -43,7 +43,7 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
-  const requested =  const requested = url.pathname === '/' ? 'index.html' : decodeURIComponent(url.pathname.slice(1));
+  const requested = url.pathname === '/' ? 'index.html' : decodeURIComponent(url.pathname.slice(1));
   const file = path.resolve(root, requested);
   if (!file.startsWith(root + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) return json(res, 404, { message: 'No encontrado.' });
   const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json; charset=utf-8' };

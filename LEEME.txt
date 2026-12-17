@@ -1,38 +1,33 @@
 MESA — PUNTO DE VENTA CAPITÁN
 
-Incluye 4 mesas fijas y 3 pedidos independientes para llevar. Cada mesa y pedido admite varias personas para asignar productos. El menú incluye Tacos, Cocteles, Bebidas y Postres; comandas agrupadas por persona y ventas guardadas en la tablet. Al cobrar, solo aparecen dos formas de pago: efectivo con cálculo de cambio y transferencia BBVA con QR. La transferencia debe verificarse manualmente en la cuenta bancaria antes de registrar la venta.
+Incluye mesas y barras configurables, 3 pedidos para llevar, personas por pedido, categorías y productos editables con fotos, comandas por persona, ventas locales, tema claro/oscuro y envío opcional de ventas por correo. La pantalla Cobrar pedido ofrece únicamente efectivo y transferencia BBVA. La transferencia requiere validar el depósito en tu cuenta antes de registrar la venta; no se confirma automáticamente.
 
-La app imprime comandas de cocina y tickets personalizados en la Point Smart 2 de Mercado Pago. En la pantalla de transferencia, el botón “Imprimir datos de transferencia” imprime “Datos Trasferencia Cuenta Capitán”, BBVA y la CLABE 012 856 01585741795 0. Usa el logo de Capitán en la app y en el icono instalado.
+La Point Smart 2 imprime comandas y tickets personalizados. Al seleccionar transferencia, pulsa “Imprimir datos de transferencia” para imprimir el encabezado “Datos Trasferencia Cuenta Capitán”, BBVA y la CLABE completa 012 856 01585741795 0.
 
-INICIO
-1. Instala Node.js 18 o superior en la computadora que ejecutará el punto de venta.
-2. Configura MP_ACCESS_TOKEN para imprimir desde la Point 2. Mantén el token como secreto del servidor; nunca lo pongas en index.html ni lo compartas públicamente.
-3. Ejecuta `npm start` y abre http://localhost:3000 en el navegador.
-4. En Menú > Terminales, configura la impresora Point 2 con el ID devuelto por Mercado Pago.
-5. Abre una mesa o pedido, agrega artículos e imprime la comanda. Para cerrar la cuenta, elige Cobrar pedido y selecciona efectivo o transferencia.
+INICIO LOCAL
+1. Instala Node.js 18 o superior.
+2. Configura `MP_ACCESS_TOKEN` como variable secreta del servidor para usar las funciones de impresión.
+3. Ejecuta `npm start` y abre http://localhost:3000.
+4. En Menú > Terminales, selecciona o captura el ID de tu Point 2.
 
-PUBLICAR EN CLOUDFLARE WORKERS + GITHUB
-Sube los archivos de esta carpeta al nivel principal del repositorio conectado al Worker mesa-pos. El comando de despliegue existente `npx wrangler deploy` usará wrangler.jsonc.
-
-En Cloudflare, abre Workers & Pages > mesa-pos > Settings > Variables and Secrets. Añade `MP_ACCESS_TOKEN` como secreto para imprimir con la Point 2. No lo agregues a GitHub. Guarda los cambios y despliega una versión nueva. La app no solicita usuario ni contraseña.
+PUBLICAR EN CLOUDFLARE + GITHUB
+Sube los archivos de esta carpeta al nivel principal del repositorio conectado al Worker `mesa-pos`. El comando `npx wrangler deploy` usa `wrangler.jsonc`.
+En Cloudflare > Workers & Pages > mesa-pos > Settings > Variables and Secrets, configura `MP_ACCESS_TOKEN` como secreto y despliega. La app no solicita usuario ni contraseña. El enlace queda accesible para quien lo tenga.
 
 TRANSFERENCIAS BBVA
-El QR es fijo: el cliente escribe el importe que aparece en la cuenta. Verifica el depósito en BBVA antes de confirmar la venta en la app. La app no detecta automáticamente la transferencia. El botón de impresión usa la Point 2 configurada y envía el banco, el nombre de la cuenta y la CLABE completa.
+El QR es fijo y el cliente captura el monto del pedido. Verifica el depósito en BBVA antes de registrar la venta en la app. El botón de impresión envía el banco, el nombre de cuenta y la CLABE a la Point 2 configurada.
 
-ENVÍO AUTOMÁTICO DE VENTAS POR CORREO (OPCIONAL)
-Las ventas se guardan en la tablet y también pueden enviarse a yohedespertado@gmail.com usando Google Apps Script y Gmail.
-1. Abre https://script.google.com y crea un proyecto nuevo.
-2. Copia el contenido de `email-relay.gs` en el archivo Code.gs y guarda.
-3. En Configuración del proyecto > Propiedades del script, agrega `POS_EMAIL_SECRET` con una contraseña larga que inventes.
-4. Ejecuta `authorizeEmail` desde el editor y acepta los permisos de Google.
-5. Pulsa Implementar > Nueva implementación > Aplicación web. Ejecutar como: Yo. Quién tiene acceso: Cualquier persona. Implementa y copia la URL terminada en `/exec`.
-6. En Cloudflare > Workers & Pages > mesa-pos > Settings > Variables and Secrets, agrega como secretos `GOOGLE_SCRIPT_URL` (la URL `/exec`) y `GOOGLE_SCRIPT_SECRET` (el mismo valor que guardaste como `POS_EMAIL_SECRET`). Guarda y despliega.
-La URL de Apps Script puede ser pública, pero la función solo envía correos si recibe la clave secreta correcta. No publiques esa clave en GitHub. Si falla el correo, la venta queda guardada localmente. Solo se envían ventas nuevas después de configurar el correo.
+ENVÍO DE VENTAS POR CORREO (OPCIONAL)
+Las ventas se guardan en este dispositivo y también pueden enviarse a yohedespertado@gmail.com usando Google Apps Script y Gmail:
+1. Crea un proyecto en https://script.google.com y copia `email-relay.gs` en Code.gs.
+2. En Propiedades del script, agrega `POS_EMAIL_SECRET` con una clave larga.
+3. Ejecuta `authorizeEmail` y acepta los permisos.
+4. Implementa como aplicación web, ejecutada como tú y accesible para cualquier persona; copia la URL `/exec`.
+5. En Cloudflare agrega los secretos `GOOGLE_SCRIPT_URL` y `GOOGLE_SCRIPT_SECRET` (el mismo valor de `POS_EMAIL_SECRET`) y despliega.
+La clave secreta no se publica en GitHub. Si falla el correo, la venta permanece guardada en el dispositivo.
 
-USO EN TABLETA ANDROID
-La app puede instalarse desde Chrome como acceso de pantalla completa. Debe publicarse con HTTPS en un servidor accesible desde la tablet; localhost solo funciona en el equipo donde se ejecuta el servidor. En Chrome Android, abre la dirección segura de la app, toca el menú ⋮ y elige “Instalar aplicación” o “Agregar a pantalla principal”. Las comandas y ventas se guardan en el almacenamiento local del navegador de esa tablet.
+TABLETA ANDROID
+Abre en Chrome la dirección HTTPS publicada y elige ⋮ > “Instalar aplicación” o “Agregar a pantalla principal”. Comandas y ventas se guardan en el almacenamiento local de esa tablet. Requiere internet para sincronizar con Worker, enviar correo e imprimir desde la Point.
 
-IMPRESIONES EN POINT 2
-La impresión llama desde el servidor a POST https://api.mercadopago.com/terminals/v1/actions, con subtipo custom. Conserva MP_ACCESS_TOKEN como secreto de Cloudflare. Las impresiones personalizadas en Point Smart 2 pueden requerir habilitación de Soporte.
-
-El plan gratuito de Workers incluye un límite de solicitudes diarias. Al superarlo, las solicitudes fallan. El Access Token de Mercado Pago permanece en el Worker y no se envía al navegador. La app no tiene contraseña, así que cualquier persona con el enlace puede usarla e imprimir.
+IMPRESIÓN
+La impresión personalizada llama al endpoint de Mercado Pago `POST /terminals/v1/actions` con subtipo `custom` (y `image` para el logo). Point Smart 2 puede requerir habilitación de impresiones personalizadas por parte de Soporte. El token de Mercado Pago permanece como secreto en Cloudflare y no se incluye en el navegador.

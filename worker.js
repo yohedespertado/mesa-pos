@@ -123,6 +123,7 @@ async function emailSale(request, env) {
 
 export default {
   async fetch(request, env) {
+
     const url = new URL(request.url);
     if (url.pathname === '/api/print' && request.method === 'POST') return printOrder(request, env);
     if (url.pathname === '/api/sales/email' && request.method === 'POST') return emailSale(request, env);
