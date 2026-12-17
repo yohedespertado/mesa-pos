@@ -2,7 +2,7 @@ MESA — PUNTO DE VENTA CAPITÁN
 
 Incluye mesas y barras configurables, 3 pedidos para llevar, personas por pedido, categorías y productos editables con fotos, comandas por persona, ventas locales, tema claro/oscuro y envío opcional de ventas por correo. La pantalla Cobrar pedido ofrece únicamente efectivo y transferencia BBVA. La transferencia requiere validar el depósito en tu cuenta antes de registrar la venta; no se confirma automáticamente.
 
-La Point Smart 2 imprime comandas y tickets personalizados. Al seleccionar transferencia, pulsa “Imprimir datos de transferencia” para imprimir el encabezado “Datos Trasferencia Cuenta Capitán”, BBVA y la CLABE completa 012 856 01585741795 0.
+La Point Smart 2 imprime comandas y tickets personalizados. Al elegir transferencia, el botón “Imprimir CLABE” envía a la Point un ticket con BBVA y la CLABE completa en letras grandes. Desde Ventas se puede reimprimir el ticket de cobro de cada venta registrada.
 
 INICIO LOCAL
 1. Instala Node.js 18 o superior.
@@ -15,7 +15,7 @@ Sube los archivos de esta carpeta al nivel principal del repositorio conectado a
 En Cloudflare > Workers & Pages > mesa-pos > Settings > Variables and Secrets, configura `MP_ACCESS_TOKEN` como secreto y despliega. La app no solicita usuario ni contraseña. El enlace queda accesible para quien lo tenga.
 
 TRANSFERENCIAS BBVA
-El QR es fijo y el cliente captura el monto del pedido. Verifica el depósito en BBVA antes de registrar la venta en la app. El botón de impresión envía el banco, el nombre de cuenta y la CLABE a la Point 2 configurada.
+La pantalla Datos Transferencia muestra únicamente el banco BBVA y la CLABE, sin QR. Verifica el depósito antes de registrar la venta. El ticket impreso muestra los datos bancarios en letras grandes.
 
 ENVÍO DE VENTAS POR CORREO (OPCIONAL)
 Las ventas se guardan en este dispositivo y también pueden enviarse a yohedespertado@gmail.com usando Google Apps Script y Gmail:

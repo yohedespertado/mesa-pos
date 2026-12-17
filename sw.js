@@ -1,5 +1,5 @@
-const CACHE = 'mesa-pos-v37';
-const APP_FILES = ['/', '/index.html', '/manifest.webmanifest', '/icon.svg', '/capitan-logo.jpg', '/capitan-icon-512.jpg', '/capitan-icon-192.png', '/capitan-icon-512.png', '/capitan-print-logo.jpg', '/qr-bbva.jpeg'];
+const CACHE = 'mesa-pos-v38';
+const APP_FILES = ['/', '/index.html', '/manifest.webmanifest', '/icon.svg', '/capitan-logo.jpg', '/capitan-icon-512.jpg', '/capitan-icon-192.png', '/capitan-icon-512.png', '/capitan-print-logo.jpg'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(APP_FILES)));
